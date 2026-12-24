@@ -258,30 +258,72 @@ function renderList() {
     : "아직 올린 영상이 없어요.";
 }
 
+/** Years that get their own tab. Older ones share the "이전" tab, so the menu never grows. */
+const RECENT_YEARS = 3;
+
 function renderTabs() {
   const years = [...new Set(state.videos.filter((v) => !v.onlyWedding).map((v) => ymd(v.date)?.y))]
     .filter(Boolean)
     .sort((a, b) => b - a);
-  const tab = (label, on, set) => {
+  const choose = (year, wedding = false) => {
+    Object.assign(state, { year, wedding });
+    renderTabs();
+    renderList();
+    $('.menu [aria-pressed="true"]').focus({ preventScroll: true });
+    const y = $(".shelf").getBoundingClientRect().top + scrollY;
+    if (scrollY > y) scrollTo({ top: y });
+  };
+  const tab = (label, on, pick) => {
     const b = el("button", "", label);
     b.type = "button";
     b.setAttribute("aria-pressed", String(on));
-    b.addEventListener("click", () => {
-      set();
-      renderTabs();
-      renderList();
-      const y = $(".shelf").getBoundingClientRect().top + scrollY;
-      if (scrollY > y) scrollTo({ top: y });
-    });
+    b.addEventListener("click", pick);
     return b;
   };
-  $("[data-filters]").replaceChildren(
-    tab("전체", state.year == null && !state.wedding, () => Object.assign(state, { year: null, wedding: false })),
-    ...years.map((y) =>
-      tab(String(y), !state.wedding && state.year === y, () => Object.assign(state, { year: y, wedding: false }))
-    ),
-    tab("웨딩", state.wedding, () => Object.assign(state, { year: null, wedding: true }))
+  const yearTab = (y) => tab(String(y), !state.wedding && state.year === y, () => choose(y));
+
+  const older = years.slice(RECENT_YEARS);
+  const panel = $("[data-older]");
+  let more = null;
+  if (older.length) {
+    const picked = !state.wedding && older.includes(state.year);
+    // Shows the chosen old year in place of the word, so it is clear what is on screen.
+    more = tab(picked ? String(state.year) : "이전", picked, () => toggleOlder());
+    more.className = "menu__more";
+    more.dataset.more = "";
+    more.setAttribute("aria-expanded", "false");
+    more.setAttribute("aria-controls", panel.id);
+    if (picked) more.setAttribute("aria-label", `이전 연도, ${state.year} 보는 중`);
+  }
+  panel.hidden = true;
+  panel.replaceChildren(
+    ...older.map((y) => {
+      const b = el("button", "", String(y));
+      b.type = "button";
+      if (!state.wedding && state.year === y) b.setAttribute("aria-current", "true");
+      b.addEventListener("click", () => choose(y));
+      return b;
+    })
   );
+  $("[data-filters]").replaceChildren(
+    tab("전체", state.year == null && !state.wedding, () => choose(null)),
+    ...years.slice(0, RECENT_YEARS).map(yearTab),
+    ...(more ? [more] : []),
+    tab("웨딩", state.wedding, () => choose(null, true))
+  );
+}
+
+function toggleOlder(open) {
+  const btn = $("[data-more]");
+  const panel = $("[data-older]");
+  if (!btn) return;
+  const show = open ?? panel.hidden;
+  panel.hidden = !show;
+  btn.setAttribute("aria-expanded", String(show));
+  if (!show) return;
+  const left = btn.getBoundingClientRect().left - panel.parentElement.getBoundingClientRect().left;
+  panel.style.left = `${left}px`;
+  panel.querySelector("button").focus({ preventScroll: true });
 }
 
 function renderTop() {
@@ -367,6 +409,14 @@ initTheme();
 $("[data-search]").addEventListener("input", (e) => {
   state.query = e.target.value;
   renderList();
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("[data-older], [data-more]")) toggleOlder(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || $("[data-older]").hidden) return;
+  toggleOlder(false);
+  $("[data-more]").focus({ preventScroll: true });
 });
 $("[data-top]").addEventListener("click", (e) => {
   e.preventDefault();
