@@ -249,7 +249,8 @@ function renderList() {
   }
   root.querySelectorAll(".group__list").forEach(layout);
 
-  $("[data-count]").textContent = norm(state.query) ? `${all.length}편 찾음` : `${all.length}편`;
+  // Read out by screen readers only; the page shows no count.
+  $("[data-count]").textContent = norm(state.query) ? `${all.length}편 찾음` : "";
   const empty = $("[data-empty]");
   empty.hidden = all.length > 0;
   empty.textContent = norm(state.query)

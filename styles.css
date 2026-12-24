@@ -172,16 +172,19 @@ button { cursor: pointer; }
   justify-content: space-between;
   gap: 24px;
   margin-left: calc(var(--tape-w) + var(--gap));
-  padding-block: 12px;
+  align-items: flex-end;
+  padding-top: 12px;
+  border-bottom: 3px solid var(--ink);
   background: var(--bg);
 }
+/* The selected year is a tab standing on the line. */
 .menu__tabs { display: flex; gap: 4px; }
 .menu button {
   flex: none;
   min-height: 48px;
   padding: 0 16px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 6px 6px 0 0;
   background: none;
   font-size: 19px;
   font-weight: 700;
@@ -195,10 +198,11 @@ button { cursor: pointer; }
   align-items: center;
   flex-direction: row-reverse;
   gap: 16px;
+  padding-bottom: 8px;
 }
 .find input {
   width: 250px;
-  height: 48px;
+  height: 44px;
   padding: 0 14px;
   border: 0;
   border-radius: 6px;
@@ -206,7 +210,6 @@ button { cursor: pointer; }
   font-size: 17px;
 }
 .find input::placeholder { color: var(--soft); opacity: 1; }
-.find p { font-size: 16px; color: var(--soft); white-space: nowrap; }
 
 /* ---------- the tape ---------- */
 .shelf::before, .tape-end {
@@ -274,10 +277,11 @@ button { cursor: pointer; }
     top: 0;
     z-index: 3;
     margin-left: calc(var(--tape-w) + var(--gap));
-    padding-block: 10px;
+    padding-top: 10px;
+    border-bottom: 3px solid var(--ink);
     background: var(--bg);
   }
-  .find { margin: 4px 0 0 calc(var(--tape-w) + var(--gap)); flex-direction: row; }
+  .find { margin: 14px 0 0 calc(var(--tape-w) + var(--gap)); flex-direction: row; }
   .find input { flex: 1; width: auto; max-width: 420px; }
 }
 
@@ -303,7 +307,7 @@ button { cursor: pointer; }
   .a-baby { width: 68px; }
   .a-eiffel { width: 46px; }
   .shelf::before, .tape-end { left: 0; }
-  .menu { margin-right: -16px; padding-block: 8px; }
+  .menu { margin-right: -16px; padding-top: 8px; }
   .menu__tabs { gap: 0; overflow-x: auto; scrollbar-width: none; padding-right: 12px; }
   .menu__tabs::-webkit-scrollbar { display: none; }
   .menu button { padding: 0 clamp(5px, 1.9vw, 12px); font-size: 16.5px; min-height: 44px; }

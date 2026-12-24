@@ -13,7 +13,7 @@ Idea: a yellow tape measure (height chart) runs down the page. Its marks are 또
 - **Type**: LINE Seed KR for everything, bold (700) for the site name, tape numbers, titles and dates. The site name gets a thin same-color stroke because 700 is the heaviest cut. No ultra-heavy display font (owner found it too thick). Body 17px, nothing important under 15px.
 - **Top**: site name, day count, and a decoration: a rust tape case (shows the age today, computed) sitting on the tape, with flat cut-out drawings of places from the videos. No video here: uploads are infrequent, so the newest one is simply first in the list (owner decision 2026-12-24).
 - **Card**: title, date, description, in that order. The date is bold and full ink so it is easy to see.
-- **Menu**: 전체 / years / 웨딩, follows the scroll. Years come from `date`. Search covers old and new titles.
+- **Menu**: a brown line runs under it and the selected year stands on that line as a filled tab. 전체 / years / 웨딩, follows the scroll. Years come from `date`. Search covers old and new titles.
 - **List**: two columns on desktop; a video without a partner takes the full row (`layout()` in `app.js`). One column at 760px and below.
 - **Wedding**: oldest first, because it reads as a story.
 - **Playback**: inline, one at a time. `#v=VIDEO_ID` opens that video.
