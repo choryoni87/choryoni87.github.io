@@ -61,8 +61,13 @@ function markFor(v) {
   const p = ymd(v.date);
   if (!p) return { key: "none", big: "?", small: "", label: "날짜 모름" };
   const n = state.wedding ? null : monthsOld(p);
+  // From the second birthday on, one mark per year of age: nobody says "120 months".
+  if (n >= 24) {
+    const age = Math.floor(n / 12);
+    return { key: `y${age}`, big: String(age), small: "살", label: `또유 ${age}살` };
+  }
   if (n != null) {
-    return { key: `m${n}`, big: String(n), small: "개월", label: `또유 ${n}개월`, red: n > 0 && n % 12 === 0 };
+    return { key: `m${n}`, big: String(n), small: "개월", label: `또유 ${n}개월`, red: n === 12 };
   }
   const b = ymd(state.site.birthday);
   const before = b ? dayNo(b) - dayNo(p) : -1;
