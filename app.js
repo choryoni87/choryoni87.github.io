@@ -61,8 +61,8 @@ function markFor(v) {
   const p = ymd(v.date);
   if (!p) return { key: "none", big: "?", small: "", label: "날짜 모름" };
   const n = state.wedding ? null : monthsOld(p);
-  // From the second birthday on, one mark per year of age: nobody says "120 months".
-  if (n >= 24) {
+  // From the third birthday on, one mark per year of age: nobody says "120 months".
+  if (n >= 36) {
     const age = Math.floor(n / 12);
     return { key: `y${age}`, big: String(age), small: "살", label: `또유 ${age}살` };
   }
@@ -112,16 +112,12 @@ function player(v) {
   return f;
 }
 
-function card(v, { latest = false } = {}) {
-  const box = el("article", latest ? "video video--latest" : "video");
+function card(v, eager) {
+  const box = el("article", "video");
   box.dataset.id = v.videoId;
 
-  const sizes = latest
-    ? "(min-width: 900px) 720px, 100vw"
-    : "(min-width: 900px) 620px, calc(100vw - 88px)";
-  const pic = thumb(v, sizes);
-  if (latest) pic.fetchPriority = "high";
-  else pic.loading = "lazy";
+  const pic = thumb(v, "(min-width: 900px) 620px, calc(100vw - 88px)");
+  if (!eager) pic.loading = "lazy";
 
   const time = lengthText(v.duration);
   const btn = el("button", "video__pic", pic, el("span", "video__play"), time && el("span", "video__time", time));
@@ -137,10 +133,9 @@ function card(v, { latest = false } = {}) {
     el(
       "div",
       "video__text",
-      latest ? el("p", "video__new", "새 영상") : null,
-      el(latest ? "h2" : "h3", "", nameOf(v)),
-      v.description ? el("p", "video__desc", v.description) : null,
-      el("p", "video__date", when)
+      el("h3", "", nameOf(v)),
+      el("p", "video__date", when),
+      v.description ? el("p", "video__desc", v.description) : null
     )
   );
   return box;
@@ -221,9 +216,6 @@ function layout(list) {
 
 /* ---------- the page ---------- */
 
-const newest = () =>
-  state.videos.filter((v) => !v.onlyWedding).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
-
 function visible() {
   const q = norm(state.query);
   const list = state.videos.filter((v) => {
@@ -239,16 +231,11 @@ function visible() {
 function renderList() {
   stop();
   const all = visible();
-  const home = state.year == null && !state.wedding && !norm(state.query);
-  // On the first view the newest video already sits at the top of the page.
-  const top = newest();
-  const rows = home ? all.filter((v) => v !== top) : all;
-
   const root = $("[data-list]");
   root.replaceChildren();
   let mark = null;
   let list = null;
-  for (const v of rows) {
+  for (const [i, v] of all.entries()) {
     const m = markFor(v);
     if (!mark || m.key !== mark.key) {
       mark = m;
@@ -258,7 +245,7 @@ function renderList() {
       h.append(el("b", "", m.big), m.small ? el("span", "", m.small) : "");
       root.append(el("section", "group", el("div", "group__mark", h), list));
     }
-    list.append(card(v));
+    list.append(card(v, i < 2));
   }
   root.querySelectorAll(".group__list").forEach(layout);
 
@@ -309,8 +296,17 @@ function renderTop() {
     day.hidden = n < 1;
     day.replaceChildren("오늘은 또유가 태어난 지 ", el("b", "", `${n}일째`));
   }
-  const v = newest();
-  if (v) $("[data-latest]").replaceChildren(card(v, { latest: true }));
+  // The tape case shows 또유's age today; the marks count down from it.
+  const t = todayParts();
+  if (monthsOld(t) != null) {
+    const pad = (n) => String(n).padStart(2, "0");
+    const now = markFor({ date: `${t.y}-${pad(t.m)}-${pad(t.d)}` });
+    const box = $("[data-case]");
+    box.hidden = false;
+    box.setAttribute("role", "img");
+    box.setAttribute("aria-label", `지금 ${now.label}`);
+    box.replaceChildren(el("b", "", now.big), el("span", "", now.small));
+  }
 }
 
 /** A shared link (#v=ID) opens the page at that video. */

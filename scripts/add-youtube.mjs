@@ -2,10 +2,11 @@
 /**
  * YouTube link -> one entry in videos.json.
  *
- *   npm run add-video -- "URL" --title="또유의 첫 동물원, 오월드" --desc="노란 옷 입고 유모차로 한 바퀴."
+ *   npm run add-video -- "URL" --title="또유의 첫 오월드 동물원 구경" --desc="오월드에 처음 가서 동물들을 보고 왔어요."
  *
  * Fills in by itself: original title, date (from the title), length.
- * Never invents text: without --desc the description stays empty and the page hides that line.
+ * --title is the YouTube title tidied up; --desc is one or two sentences inferred from that title.
+ * The script cannot write them, so whoever runs it must pass both. Without --desc it warns.
  * Writing rules for --title and --desc: README.md, "제목과 설명 쓰는 법".
  */
 import { readFileSync, writeFileSync } from "fs";
@@ -17,15 +18,15 @@ const VIDEOS_PATH = join(dirname(fileURLToPath(import.meta.url)), "..", "videos.
 const HELP = `
 npm run add-video -- "<유튜브 링크>" [옵션]
 
-  --title="..."      목록에 보일 제목 (없으면 유튜브 제목에서 날짜만 뺌)
-  --desc="..."       설명 한두 문장 (없으면 비워 둠)
+  --title="..."      유튜브 제목을 다듬은 제목 (없으면 날짜만 뺌)
+  --desc="..."       제목을 보고 쓴 내용 한두 문장
   --date=YYYY-MM-DD  찍은 날 (없으면 유튜브 제목의 날짜 -> 올린 날)
   --wedding          '웨딩' 메뉴에만 보이게
   --update           이미 있는 영상 고치기 (새로 적은 것만 바뀜)
 `;
 
 /** Words that say nothing about the video. Only warns; the person decides. */
-const EMPTY_WORDS = /기록|순간|추억|풍경|분위기|담은|담아|소중한|특별한|행복한|함께한|영상|!|❤|…/g;
+const EMPTY_WORDS = /기록|순간|추억|풍경|분위기|담은|담아|소중한|특별한|행복한|함께한|!|❤|…/g;
 
 function videoIdOf(input) {
   const s = String(input || "").trim();
@@ -147,8 +148,8 @@ async function main() {
   console.log(`  설명: ${v.description || "(없음)"}`);
   console.log(`  날짜: ${v.dateDisplay}   길이: ${v.duration ? `${Math.floor(v.duration / 60)}분 ${v.duration % 60}초` : "모름"}`);
   const warn = [];
-  if (!option(argv, "title") && !old) warn.push(`제목을 새로 쓰지 않았어요. --update --title="..." 로 다듬어 주세요.`);
-  if (!v.description) warn.push(`설명이 비어 있어요. 영상에 나오는 걸 --update --desc="..." 로 적어 주세요.`);
+  if (!option(argv, "title") && !old) warn.push(`유튜브 제목을 그대로 썼어요. 어색하면 --update --title="..." 로 다듬어 주세요.`);
+  if (!v.description) warn.push(`내용이 비어 있어요. 제목을 보고 --update --desc="..." 로 한두 문장 적어 주세요.`);
   if (!dateArg && !old && !parsed.date) warn.push(`유튜브 제목에 날짜가 없어서 ${date} 로 넣었어요. 찍은 날이 다르면 --update --date= 로 고쳐 주세요.`);
   const hits = [...new Set(`${v.displayTitle} ${v.description}`.match(EMPTY_WORDS) || [])];
   if (hits.length) warn.push(`안 쓰기로 한 표현이 있어요: ${hits.join(", ")}`);

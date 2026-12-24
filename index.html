@@ -10,7 +10,7 @@
     <meta property="og:title" content="또유네 비디오" />
     <meta property="og:description" content="또유네 가족이 찍은 영상을 날짜순으로 모아 둔 곳" />
     <meta property="og:url" content="https://choryoni87.github.io/" />
-    <meta property="og:image" content="https://choryoni87.github.io/assets/og.png" />
+    <meta property="og:image" content="https://choryoni87.github.io/assets/og.png?v=20261224f" />
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
     <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=20261224" />
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=20261224" />
@@ -29,8 +29,7 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="preconnect" href="https://i.ytimg.com" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/LINESeedKR@main/subsets/LINESeedKR-dynamic-subset.css" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap" />
-    <link rel="stylesheet" href="styles.css?v=20261224b" />
+    <link rel="stylesheet" href="styles.css?v=20261224f" />
   </head>
   <body>
     <header class="top">
@@ -40,7 +39,19 @@
           <p class="top__day" data-day hidden></p>
         </div>
         <button type="button" id="theme-toggle" class="theme">밤에 보기</button>
-        <section class="latest" data-latest aria-label="새 영상"></section>
+        <!-- Decoration only: places from the videos, lined up beside the tape case. -->
+        <div class="art">
+          <p class="case" data-case hidden></p>
+          <div class="art__row" aria-hidden="true">
+            <svg class="a-tree" viewBox="0 0 100 150"><path fill="#7a4a2a" d="M42 122h16v28H42z"/><path fill="#2f6b45" d="M50 14 78 58H66l22 34H74l20 34H6l20-34H12l22-34H22z"/><path fill="#cf2e1c" d="m50 0 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/><g fill="#fff"><circle cx="42" cy="56" r="4.5"/><circle cx="60" cy="78" r="4.5"/><circle cx="34" cy="90" r="4.5"/><circle cx="68" cy="112" r="4.5"/></g><g fill="#ffcd38"><circle cx="57" cy="46" r="4"/><circle cx="46" cy="104" r="4.5"/><circle cx="24" cy="116" r="4"/></g></svg>
+            <svg class="a-tiger" viewBox="0 0 150 110"><path fill="none" stroke="#e2701c" stroke-width="10" stroke-linecap="round" d="M130 74c18-4 14-28 6-36"/><path fill="#e2701c" d="M44 48h72c16 0 22 12 22 26v36h-18V92H74v18H54z"/><g fill="#231d12"><path d="M84 48h8l-4 20zM102 48h8l-4 20zM120 49l8 4-7 15z"/></g><circle cx="18" cy="16" r="11" fill="#e2701c"/><circle cx="64" cy="16" r="11" fill="#e2701c"/><circle cx="18" cy="16" r="5" fill="#fff"/><circle cx="64" cy="16" r="5" fill="#fff"/><rect x="6" y="10" width="70" height="60" rx="28" fill="#e2701c"/><ellipse cx="41" cy="54" rx="19" ry="13" fill="#fff"/><g fill="#231d12"><path d="M37 10h8l-4 15zM24 12l7-1 1 11zM58 12l-7-1-1 11z"/><circle cx="27" cy="38" r="4"/><circle cx="55" cy="38" r="4"/><path d="M35 45h12l-6 7z"/></g><path fill="none" stroke="#231d12" stroke-width="2.5" stroke-linecap="round" d="M41 52v4m-8 1c2 4 7 3 8-1 1 4 6 5 8 1"/></svg>
+            <svg class="a-tank" viewBox="0 0 130 110"><rect width="130" height="110" rx="8" fill="#fff"/><rect x="7" y="16" width="116" height="87" rx="3" fill="#2f77ad"/><path fill="#e8d9b0" d="M7 92c20-8 38 3 58-2s38-5 58 1v9a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z"/><path fill="#cf2e1c" d="M28 48c12-15 34-14 44 0l14-11v24L72 50C62 64 40 64 28 48z"/><circle cx="40" cy="46" r="3" fill="#fff"/><path fill="#ffcd38" d="M106 76c-8-9-21-8-27 0l-9-7v15l9-7c6 9 19 8 27-1z"/><circle cx="98" cy="74" r="2" fill="#231d12"/><g fill="none" stroke="#fff" stroke-width="2"><circle cx="22" cy="34" r="4"/><circle cx="28" cy="25" r="2.5"/></g></svg>
+            <svg class="a-cake" viewBox="0 0 110 120"><path fill="#cf2e1c" d="M55 0c9 10 9 20 0 22-9-2-9-12 0-22z"/><path fill="#fff" d="M51 24h8v26h-8z"/><path fill="#cf2e1c" d="m51 30 8-4v6l-8 4zM51 42l8-4v6l-8 4z"/><rect x="14" y="50" width="82" height="58" rx="7" fill="#fff"/><path fill="#f3a6ad" d="M14 60c0-7 4-11 9-11h64c5 0 9 4 9 11v10c0 8-12 8-12 0 0 12-14 12-14 0 0 7-13 7-13 0 0 13-14 13-14 0 0 8-14 8-14 0 0 10-15 10-15 0z"/><rect y="108" width="110" height="12" rx="4" fill="#7a4a2a"/></svg>
+            <svg class="a-baby" viewBox="0 0 150 130"><path fill="#fff" d="M48 72c4-9 50-9 54 0l6 34H42z"/><path stroke="#ffd8b5" stroke-width="13" stroke-linecap="round" d="m48 80-24-16m78 16 24-16"/><circle cx="75" cy="40" r="33" fill="#ffd8b5"/><path fill="#5c3a20" d="M42 38C42 14 58 6 74 6c-2-4 2-7 6-5-2 2-1 4 0 5 17 1 28 13 28 32-7-3-11-9-13-15-13 9-36 9-46 2-1 6-3 10-7 13z"/><g fill="#231d12"><circle cx="63" cy="43" r="3.5"/><circle cx="87" cy="43" r="3.5"/></g><g fill="#f3a6ad"><circle cx="54" cy="51" r="5"/><circle cx="96" cy="51" r="5"/></g><path fill="none" stroke="#231d12" stroke-width="3" stroke-linecap="round" d="M68 53c3 5 11 5 14 0"/><rect x="10" y="92" width="130" height="38" rx="19" fill="#fff"/><path fill="#cf2e1c" d="M34 92h20l-6 38H28zM68 92h16v38H68zM98 92h18l6 38h-18z"/></svg>
+            <svg class="a-blossom" viewBox="0 0 130 150"><path fill="#7a4a2a" d="M58 150c4-24 3-40-14-62l7-5 13 17 6-26h9l-4 32 18-16 6 6c-19 16-23 30-21 54z"/><g fill="#f7bfc6"><circle cx="34" cy="66" r="27"/><circle cx="64" cy="36" r="34"/><circle cx="98" cy="62" r="28"/><circle cx="64" cy="70" r="22"/></g><g fill="#fff"><circle cx="50" cy="30" r="5"/><circle cx="82" cy="44" r="5"/><circle cx="30" cy="62" r="5"/><circle cx="102" cy="70" r="5"/><circle cx="62" cy="64" r="5"/></g></svg>
+            <svg class="a-eiffel" viewBox="0 0 90 170"><path fill="#a33a22" fill-rule="evenodd" d="M43 0h4v16h4l3 46h5v8h-4c4 20 9 34 15 46h5v9h-1c5 15 9 30 16 45H66c-2-16-10-26-21-26s-19 10-21 26H0c7-15 11-30 16-45h-1v-9h5c6-12 11-26 15-46h-4v-8h5l3-46h4zm-1 72c-2 17-6 31-10 44h26c-4-13-8-27-10-44zm1-44-2 34h8l-2-34z"/></svg>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -65,6 +76,6 @@
       <a href="#top" data-top>맨 위로</a>
     </footer>
 
-    <script src="app.js?v=20261224b" type="module"></script>
+    <script src="app.js?v=20261224f" type="module"></script>
   </body>
 </html>
