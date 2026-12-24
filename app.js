@@ -27,6 +27,7 @@ function todayParts() {
 }
 
 const nameOf = (v) => v.displayTitle || v.title || "제목 없는 영상";
+const searching = () => norm(state.query) !== "";
 const isWedding = (v) => v.category === "결혼식" || v.category === "wedding";
 const norm = (s) => String(s || "").normalize("NFC").trim().toLocaleLowerCase("ko-KR");
 
@@ -60,7 +61,8 @@ function monthsOld(p) {
 function markFor(v) {
   const p = ymd(v.date);
   if (!p) return { key: "none", big: "?", small: "", label: "날짜 모름" };
-  const n = state.wedding ? null : monthsOld(p);
+  const story = state.wedding && !searching();
+  const n = story ? null : monthsOld(p);
   // From the third birthday on, one mark per year of age: nobody says "120 months".
   if (n >= 36) {
     const age = Math.floor(n / 12);
@@ -71,10 +73,10 @@ function markFor(v) {
   }
   const b = ymd(state.site.birthday);
   const before = b ? dayNo(b) - dayNo(p) : -1;
-  if (!state.wedding && before > 0 && before <= 280) {
+  if (!story && before > 0 && before <= 280) {
     return { key: "belly", big: "뱃속", small: "", label: "또유가 뱃속에 있을 때", word: true };
   }
-  return { key: `${p.y}-${p.m}`, big: `${p.m}월`, small: `${p.y}`, label: `${p.y}년 ${p.m}월`, word: true };
+  return { key: `${p.y}-${p.m}`, big: `${p.m}월`, small: `${p.y}년`, label: `${p.y}년 ${p.m}월`, word: true };
 }
 
 /* ---------- one video ---------- */
@@ -116,7 +118,7 @@ function card(v, eager) {
   const box = el("article", "video");
   box.dataset.id = v.videoId;
 
-  const pic = thumb(v, "(min-width: 900px) 620px, calc(100vw - 88px)");
+  const pic = thumb(v, "(min-width: 1080px) 620px, (min-width: 761px) 50vw, calc(100vw - 52px)");
   if (!eager) pic.loading = "lazy";
 
   const time = lengthText(v.duration);
@@ -187,8 +189,9 @@ function play(box, v) {
   layout(box.parentElement);
   frame.focus({ preventScroll: true });
   const r = screen.getBoundingClientRect();
-  if (r.top < 70 || r.bottom > innerHeight) {
-    scrollTo({ top: r.top + scrollY - 76, behavior: calm() ? "auto" : "smooth" });
+  const bar = $("[data-bar]").offsetHeight;
+  if (r.top < bar || r.bottom > innerHeight) {
+    scrollTo({ top: r.top + scrollY - bar - (innerWidth > 760 ? 16 : 0), behavior: calm() ? "auto" : "smooth" });
   }
 }
 
@@ -219,12 +222,13 @@ function layout(list) {
 function visible() {
   const q = norm(state.query);
   const list = state.videos.filter((v) => {
+    // A search looks through everything, whatever tab was open.
+    if (q) return norm([v.displayTitle, v.title, v.description, dateText(v)].join(" ")).includes(q);
     if (state.wedding ? !isWedding(v) : v.onlyWedding) return false;
-    if (!state.wedding && state.year != null && ymd(v.date)?.y !== state.year) return false;
-    return !q || norm([v.displayTitle, v.title, v.description, dateText(v)].join(" ")).includes(q);
+    return state.wedding || state.year == null || ymd(v.date)?.y === state.year;
   });
   // The wedding reads as a story, first scene first. Everything else is newest first.
-  const dir = state.wedding ? 1 : -1;
+  const dir = state.wedding && !q ? 1 : -1;
   return list.sort((a, b) => dir * String(a.date).localeCompare(String(b.date)));
 }
 
@@ -254,11 +258,14 @@ function renderList() {
   const empty = $("[data-empty]");
   empty.hidden = all.length > 0;
   empty.textContent = norm(state.query)
-    ? `‘${state.query.trim()}’ 영상은 없어요. 메뉴를 ‘전체’로 바꾸거나 더 짧게 써 보세요.`
+    ? `‘${state.query.trim()}’ 영상은 없어요. 더 짧게 써 보세요.`
     : "아직 올린 영상이 없어요.";
 }
 
-/** Years that get their own tab. Older ones share the "이전" tab, so the menu never grows. */
+/**
+ * Years that get their own tab. Older ones share the "이전" tab, so the menu never has more
+ * than six buttons. A single older year keeps its own tab: it takes the same room as "이전".
+ */
 const RECENT_YEARS = 3;
 
 function renderTabs() {
@@ -267,9 +274,10 @@ function renderTabs() {
     .sort((a, b) => b - a);
   const choose = (year, wedding = false) => {
     Object.assign(state, { year, wedding });
+    showFind(false);
     renderTabs();
     renderList();
-    $('.menu [aria-pressed="true"]').focus({ preventScroll: true });
+    $('.menu [aria-pressed="true"]')?.focus({ preventScroll: true });
     const y = $(".shelf").getBoundingClientRect().top + scrollY;
     if (scrollY > y) scrollTo({ top: y });
   };
@@ -280,13 +288,14 @@ function renderTabs() {
     b.addEventListener("click", pick);
     return b;
   };
-  const yearTab = (y) => tab(String(y), !state.wedding && state.year === y, () => choose(y));
+  const yearTab = (y) => tab(String(y), !searching() && !state.wedding && state.year === y, () => choose(y));
 
-  const older = years.slice(RECENT_YEARS);
+  const own = years.length > RECENT_YEARS + 1 ? RECENT_YEARS : years.length;
+  const older = years.slice(own);
   const panel = $("[data-older]");
   let more = null;
   if (older.length) {
-    const picked = !state.wedding && older.includes(state.year);
+    const picked = !searching() && !state.wedding && older.includes(state.year);
     // Shows the chosen old year in place of the word, so it is clear what is on screen.
     more = tab(picked ? String(state.year) : "이전", picked, () => toggleOlder());
     more.className = "menu__more";
@@ -306,11 +315,37 @@ function renderTabs() {
     })
   );
   $("[data-filters]").replaceChildren(
-    tab("전체", state.year == null && !state.wedding, () => choose(null)),
-    ...years.slice(0, RECENT_YEARS).map(yearTab),
+    tab("전체", !searching() && state.year == null && !state.wedding, () => choose(null)),
+    ...years.slice(0, own).map(yearTab),
     ...(more ? [more] : []),
-    tab("웨딩", state.wedding, () => choose(null, true))
+    tab("웨딩", !searching() && state.wedding, () => choose(null, true))
   );
+  moveCursor();
+}
+
+/** Slides the marker along the ruler to the chosen tab. */
+function moveCursor() {
+  const on = $('[data-filters] [aria-pressed="true"]');
+  const cur = $("[data-cursor]");
+  cur.classList.toggle("is-off", !on);
+  if (!on) return;
+  cur.style.width = `${on.offsetWidth}px`;
+  cur.style.transform = `translateX(${on.offsetLeft}px)`;
+}
+
+/** Narrow screens: the search box takes over the menu row. Closing always clears the search. */
+function showFind(open) {
+  const bar = $("[data-bar]");
+  const input = $("[data-search]");
+  bar.classList.toggle("is-finding", open);
+  $("[data-find-open]").setAttribute("aria-expanded", String(open));
+  if (open) {
+    toggleOlder(false);
+    input.focus({ preventScroll: true });
+  } else {
+    state.query = "";
+    input.value = "";
+  }
 }
 
 function toggleOlder(open) {
@@ -321,8 +356,8 @@ function toggleOlder(open) {
   panel.hidden = !show;
   btn.setAttribute("aria-expanded", String(show));
   if (!show) return;
-  const left = btn.getBoundingClientRect().left - panel.parentElement.getBoundingClientRect().left;
-  panel.style.left = `${left}px`;
+  const left = btn.getBoundingClientRect().left - $("[data-bar]").getBoundingClientRect().left;
+  panel.style.setProperty("--x", `${left}px`);
   panel.querySelector("button").focus({ preventScroll: true });
 }
 
@@ -357,8 +392,8 @@ function openFromHash() {
   const id = /^#v=([\w-]+)$/.exec(location.hash)?.[1];
   const v = id && state.videos.find((x) => x.videoId === id);
   if (!v) return;
-  Object.assign(state, { year: null, wedding: v.onlyWedding === true, query: "" });
-  $("[data-search]").value = "";
+  Object.assign(state, { year: null, wedding: v.onlyWedding === true });
+  showFind(false);
   renderTabs();
   renderList();
   const box = [...document.querySelectorAll(".video")].find((n) => n.dataset.id === id);
@@ -370,7 +405,7 @@ function initTheme() {
   const root = document.documentElement;
   const apply = (t) => {
     root.setAttribute("data-theme", t);
-    btn.textContent = t === "dark" ? "낮에 보기" : "밤에 보기";
+    btn.setAttribute("aria-label", t === "dark" ? "밝은 화면으로 바꾸기" : "어두운 화면으로 바꾸기");
     $('meta[name="theme-color"]').content = t === "dark" ? "#1b1813" : "#ffcd38";
   };
   apply(root.getAttribute("data-theme"));
@@ -402,14 +437,35 @@ async function load() {
   renderTop();
   renderTabs();
   renderList();
+  // Text above the video can rewrap when the web font arrives, so wait for it before scrolling.
+  await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1500))]);
   openFromHash();
 }
 
 initTheme();
 $("[data-search]").addEventListener("input", (e) => {
   state.query = e.target.value;
+  renderTabs();
   renderList();
+  const y = $(".shelf").getBoundingClientRect().top + scrollY;
+  if (scrollY > y) scrollTo({ top: y });
 });
+$("[data-find]").addEventListener("submit", (e) => {
+  e.preventDefault();
+  $("[data-search]").blur(); // puts the phone keyboard away
+});
+$("[data-find-open]").addEventListener("click", () => showFind(true));
+$("[data-find-close]").addEventListener("click", closeFind);
+$("[data-search]").addEventListener("keydown", (e) => { if (e.key === "Escape") closeFind(); });
+function closeFind() {
+  showFind(false);
+  renderTabs();
+  renderList();
+  $("[data-find-open]").focus({ preventScroll: true });
+}
+// Tab widths change with the window and when the web font arrives.
+new ResizeObserver(moveCursor).observe($("[data-filters]"));
+document.fonts?.ready.then(moveCursor);
 document.addEventListener("click", (e) => {
   if (!e.target.closest("[data-older], [data-more]")) toggleOlder(false);
 });
