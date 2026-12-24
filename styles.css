@@ -96,7 +96,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 }
 
 /* ---------- top ---------- */
-.top { background: var(--top); color: var(--top-ink); }
+.top { position: relative; z-index: 6; background: var(--top); color: var(--top-ink); }
 .top__in { position: relative; padding-top: 32px; }
 .top h1 {
   font: 700 clamp(64px, 8vw, 100px)/1.04 var(--body);
@@ -174,6 +174,17 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     repeating-linear-gradient(90deg, var(--tick) 0 2px, transparent 2px 50px) 0 0 / 100% 12px no-repeat,
     repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 10px) 0 0 / 100% 7px no-repeat,
     var(--bg);
+}
+/* iPhone Safari shows the page behind the status bar, above a stuck bar. Fill that strip so
+   videos end at the menu. The header is stacked above it, so it only shows once stuck. */
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: auto -100vw 100% 0;
+  height: 160px;
+  z-index: -1;
+  background: var(--bg);
+  pointer-events: none;
 }
 .menu { display: flex; }
 .menu__row { position: relative; display: flex; }
