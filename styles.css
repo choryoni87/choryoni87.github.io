@@ -155,6 +155,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   position: sticky;
   top: 0;
   z-index: 5;
+  isolation: isolate;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
   display: flex;
   align-items: stretch;
   justify-content: space-between;
@@ -175,16 +178,21 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 10px) 0 0 / 100% 7px no-repeat,
     var(--bg);
 }
-/* iPhone Safari shows the page behind the status bar, above a stuck bar. Fill that strip so
-   videos end at the menu. The header is stacked above it, so it only shows once stuck. */
+/* iPhone Safari shows the page behind the status bar and floating URL pill, above a stuck bar.
+   Extend a solid strip above the ruler so videos disappear cleanly under the menu.
+   The header is stacked above it (z-index: 6), so it only shows once stuck. */
 .bar::after {
   content: "";
   position: absolute;
-  inset: auto -100vw 100% 0;
-  height: 160px;
-  z-index: -1;
+  bottom: calc(100% - 2px);
+  left: 0;
+  right: -100vw;
+  height: 220px;
+  z-index: -2;
   background: var(--bg);
   pointer-events: none;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
 }
 .menu { display: flex; }
 .menu__row { position: relative; display: flex; }
@@ -397,11 +405,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .art__row .a-tank { display: none; }
   .art__row .a-baby { margin-left: 0; }
 
-  .bar {
-    height: calc(var(--bar-h) + env(safe-area-inset-top));
-    padding: env(safe-area-inset-top) 4px 0 2px;
-    gap: 0;
-  }
+  .bar { padding: 0 4px 0 2px; gap: 0; }
   .menu, .menu__row { flex: 1; }
   .menu__tabs { flex: 1; justify-content: space-between; }
   .menu button { padding-inline: clamp(3px, 1.3vw, 14px); font-size: var(--t-s); }
