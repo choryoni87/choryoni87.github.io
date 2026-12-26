@@ -4,6 +4,23 @@ const DAY = 86400000;
 
 const state = { site: {}, videos: [], year: null, wedding: false, query: "", open: null };
 
+function pageScroller() {
+  const p = $("[data-page]");
+  return p && getComputedStyle(p).overflowY === "auto" ? p : null;
+}
+const getScrollTop = () => pageScroller()?.scrollTop ?? scrollY;
+function scrollPageTo(top, behavior) {
+  const p = pageScroller();
+  if (p) p.scrollTo({ top, behavior });
+  else scrollTo({ top, behavior });
+}
+function scrollShelfToTop() {
+  const p = pageScroller();
+  const base = p ? p.getBoundingClientRect().top : 0;
+  const y = $(".shelf").getBoundingClientRect().top - base + getScrollTop();
+  if (getScrollTop() > y) scrollPageTo(y);
+}
+
 /* ---------- small helpers ---------- */
 
 /** All text goes in through textContent, so titles can hold any character. */
@@ -190,8 +207,11 @@ function play(box, v) {
   frame.focus({ preventScroll: true });
   const r = screen.getBoundingClientRect();
   const bar = $("[data-bar]").offsetHeight;
-  if (r.top < bar || r.bottom > innerHeight) {
-    scrollTo({ top: r.top + scrollY - bar - (innerWidth > 760 ? 16 : 0), behavior: calm() ? "auto" : "smooth" });
+  const p = pageScroller();
+  const base = p ? p.getBoundingClientRect().top : 0;
+  const viewH = p ? p.clientHeight : innerHeight;
+  if (r.top - base < bar || r.bottom - base > viewH) {
+    scrollPageTo(r.top - base + getScrollTop() - bar - (innerWidth > 760 ? 16 : 0), calm() ? "auto" : "smooth");
   }
 }
 
@@ -278,8 +298,7 @@ function renderTabs() {
     renderTabs();
     renderList();
     $('.menu [aria-pressed="true"]')?.focus({ preventScroll: true });
-    const y = $(".shelf").getBoundingClientRect().top + scrollY;
-    if (scrollY > y) scrollTo({ top: y });
+    scrollShelfToTop();
   };
   const tab = (label, on, pick) => {
     const b = el("button", "", label);
@@ -447,8 +466,7 @@ $("[data-search]").addEventListener("input", (e) => {
   state.query = e.target.value;
   renderTabs();
   renderList();
-  const y = $(".shelf").getBoundingClientRect().top + scrollY;
-  if (scrollY > y) scrollTo({ top: y });
+  scrollShelfToTop();
 });
 $("[data-find]").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -476,7 +494,7 @@ document.addEventListener("keydown", (e) => {
 });
 $("[data-top]").addEventListener("click", (e) => {
   e.preventDefault();
-  scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" });
+  scrollPageTo(0, calm() ? "auto" : "smooth");
 });
 addEventListener("hashchange", openFromHash);
 load();
