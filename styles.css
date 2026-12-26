@@ -397,7 +397,11 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .art__row .a-tank { display: none; }
   .art__row .a-baby { margin-left: 0; }
 
-  .bar { padding: 0 4px 0 2px; gap: 0; }
+  .bar {
+    height: calc(var(--bar-h) + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 4px 0 2px;
+    gap: 0;
+  }
   .menu, .menu__row { flex: 1; }
   .menu__tabs { flex: 1; justify-content: space-between; }
   .menu button { padding-inline: clamp(3px, 1.3vw, 14px); font-size: var(--t-s); }
